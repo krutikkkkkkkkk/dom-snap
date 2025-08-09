@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOM Snapshot Test</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 flex flex-col items-center justify-center gap-6 p-6">
+
+  <div id="capture" class="bg-white/95 backdrop-blur rounded-xl shadow-2xl p-8 text-center text-gray-800">
+    <h1 class="text-3xl font-semibold mb-3">Hello DOM Snapshot! 🎨</h1>
+    <p class="text-gray-600">Tailwind card on a gradient background with pseudo-elements and fonts.</p>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <label class="text-white">Format</label>
+    <select id="format" class="px-2 py-1 rounded">
+      <option value="png" selected>PNG</option>
+      <option value="jpeg">JPEG</option>
+      <option value="webp">WebP</option>
+      <option value="svg">SVG</option>
+    </select>
+    <label class="text-white">Scale</label>
+    <input id="scale" type="number" min="1" step="0.5" value="2" class="w-20 px-2 py-1 rounded" />
+    <button id="saveBtn" class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition">
+      Download
+    </button>
+  </div>
+
+  <script type="module">
+  import { toBlob, toDataURL } from "../dist/index.js"; // adjust path if needed
+
+  const $ = (id) => document.getElementById(id);
+    $("saveBtn").addEventListener("click", async () => {
+      const el = $("capture");
+  const formatEl = $("format");
+  const scaleEl = $("scale");
+  const format = (formatEl && "value" in formatEl) ? formatEl.value : "png";
+  const scaleVal = (scaleEl && "value" in scaleEl) ? scaleEl.value : "2";
+  const scale = parseFloat(scaleVal) || 2;
+
+      try {
+        if (format === "svg") {
+          const dataUrl = await toDataURL(el, { format: "svg", background: "auto", includeFonts: true, includePseudo: true, scale });
+          const a = document.createElement("a");
+          a.href = dataUrl;
+          a.download = `capture.${format}`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          return;
+        }
+  const blob = await toBlob(el, { format, background: "auto", includeFonts: true, includePseudo: true, scale, quality: 0.95 });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `capture.${format}`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      } catch (e) {
+        console.error(e);
+        alert("Failed to capture element. See console for details.");
+      }
+    });
+  </script>
+
+</body>
+</html>

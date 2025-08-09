@@ -1,0 +1,23 @@
+{
+  "name": "dom-snap",
+  "version": "1.0.0",
+  "description": "Capture DOM elements as images with full style support",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+  "build": "tsup src/index.ts --format cjs,esm --dts",
+  "dev": "tsup src/index.ts --format cjs,esm --dts --watch"
+  },
+  "keywords": ["dom", "screenshot", "canvas", "capture", "image"],
+  "author": "Your Name",
+  "license": "MIT"
+}
